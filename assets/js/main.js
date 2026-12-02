@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }, { threshold: 0.15 });
 
-    const hiddenElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-zoom');
+    const hiddenElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-zoom, .scroll-fade-up');
     hiddenElements.forEach((el) => observer.observe(el));
 });
 
@@ -76,7 +76,17 @@ function toggleAudio() { var btn = document.getElementById("musicBtn"); if (isPl
 
 // --- 3. COPY REKENING ---
 function copyRekening(id) {
-    var r = document.createRange(); r.selectNode(document.getElementById(id)); window.getSelection().removeAllRanges(); window.getSelection().addRange(r); document.execCommand('copy'); window.getSelection().removeAllRanges(); alert('Nomor rekening berhasil disalin!');
+    var target = document.getElementById(id);
+    var text = target ? target.innerText.trim() : '';
+    var done = function() {
+        var toast = document.querySelector('.luxury-toast');
+        if (!toast) { toast = document.createElement('div'); toast.className = 'luxury-toast'; document.body.appendChild(toast); }
+        toast.textContent = 'Nomor rekening berhasil disalin';
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 2200);
+    };
+    if (navigator.clipboard && text) { navigator.clipboard.writeText(text).then(done).catch(done); return; }
+    var r = document.createRange(); r.selectNode(target); window.getSelection().removeAllRanges(); window.getSelection().addRange(r); document.execCommand('copy'); window.getSelection().removeAllRanges(); done();
 }
 
 // --- 5. COUNTDOWN TANGGAL KHITAN ---
